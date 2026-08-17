@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; }
+    input, select { display: block; width: 100%; margin-bottom: 12px; padding: 8px; }
+    button { padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h1>Account Settings</h1>
+  <form id="settingsForm">
+    <input type="text" id="displayName" placeholder="Display Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="New Password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+    <select id="timezone">
+      <option>UTC</option>
+      <option>EST</option>
+      <option>PST</option>
+    </select>
+    <label><input type="checkbox" id="notifications"> Email notifications</label>
+    <button type="submit">Save</button>
+  </form>
+
+  <script src="settings.js"></script>
+</body>
+</html>

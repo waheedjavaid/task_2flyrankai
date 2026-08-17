@@ -1,0 +1,412 @@
+diff --git a/round-1/settings.html b/round-1/settings.html
+deleted file mode 100644
+index ffb0629..0000000
+--- a/round-1/settings.html
++++ /dev/null
+@@ -1,30 +0,0 @@
+-<!DOCTYPE html>
+-<html lang="en">
+-<head>
+-  <meta charset="UTF-8">
+-  <title>Settings</title>
+-  <style>
+-    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; }
+-    input, select { display: block; width: 100%; margin-bottom: 12px; padding: 8px; }
+-    button { padding: 8px 16px; }
+-  </style>
+-</head>
+-<body>
+-  <h1>Account Settings</h1>
+-  <form id="settingsForm">
+-    <input type="text" id="displayName" placeholder="Display Name">
+-    <input type="email" id="email" placeholder="Email">
+-    <input type="password" id="password" placeholder="New Password">
+-    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+-    <select id="timezone">
+-      <option>UTC</option>
+-      <option>EST</option>
+-      <option>PST</option>
+-    </select>
+-    <label><input type="checkbox" id="notifications"> Email notifications</label>
+-    <button type="submit">Save</button>
+-  </form>
+-
+-  <script src="settings.js"></script>
+-</body>
+-</html>
+diff --git a/round-1/settings.js b/round-1/settings.js
+deleted file mode 100644
+index b972b2c..0000000
+--- a/round-1/settings.js
++++ /dev/null
+@@ -1,25 +0,0 @@
+-document.getElementById('settingsForm').addEventListener('submit', function(e) {
+-  e.preventDefault();
+-
+-  var name = document.getElementById('displayName').value;
+-  var email = document.getElementById('email').value;
+-  var password = document.getElementById('password').value;
+-  var confirmPassword = document.getElementById('confirmPassword').value;
+-
+-  if (name == "") {
+-    alert("Name is required");
+-    return;
+-  }
+-
+-  if (!email.includes("@")) {
+-    alert("Invalid email");
+-    return;
+-  }
+-
+-  if (password != confirmPassword) {
+-    alert("Passwords don't match");
+-    return;
+-  }
+-
+-  alert("Settings saved!");
+-});
+diff --git a/round-2/settings.html b/round-2/settings.html
+new file mode 100644
+index 0000000..7f3e775
+--- /dev/null
++++ b/round-2/settings.html
+@@ -0,0 +1,68 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++  <meta charset="UTF-8">
++  <title>Settings</title>
++  <style>
++    body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
++    .field { margin-bottom: 16px; }
++    label { display: block; font-weight: 600; margin-bottom: 4px; }
++    input, select { width: 100%; padding: 8px; box-sizing: border-box; }
++    input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #c0392b; }
++    .error { color: #c0392b; font-size: 0.875rem; min-height: 1.1em; margin-top: 2px; }
++    button { padding: 8px 16px; }
++    .status { margin-top: 12px; }
++  </style>
++</head>
++<body>
++  <h1>Account Settings</h1>
++  <form id="settingsForm" novalidate>
++    <div class="field">
++      <label for="displayName">Display name</label>
++      <input type="text" id="displayName" name="displayName" aria-describedby="displayName-error">
++      <div class="error" id="displayName-error" aria-live="polite"></div>
++    </div>
++
++    <div class="field">
++      <label for="email">Email</label>
++      <input type="text" id="email" name="email" aria-describedby="email-error">
++      <div class="error" id="email-error" aria-live="polite"></div>
++    </div>
++
++    <div class="field">
++      <label for="password">New password (leave blank to keep current)</label>
++      <input type="password" id="password" name="password" aria-describedby="password-error">
++    </div>
++
++    <div class="field">
++      <label for="confirmPassword">Confirm new password</label>
++      <input type="password" id="confirmPassword" name="confirmPassword" aria-describedby="password-error">
++      <div class="error" id="password-error" aria-live="polite"></div>
++    </div>
++
++    <div class="field">
++      <label for="timezone">Timezone</label>
++      <select id="timezone" name="timezone" aria-describedby="timezone-error">
++        <option value="" disabled selected>Choose a timezone</option>
++        <option value="UTC">UTC</option>
++        <option value="EST">EST</option>
++        <option value="PST">PST</option>
++      </select>
++      <div class="error" id="timezone-error" aria-live="polite"></div>
++    </div>
++
++    <div class="field">
++      <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
++        <input type="checkbox" id="notifications" name="notifications" style="width:auto;">
++        Email notifications
++      </label>
++    </div>
++
++    <button type="submit">Save</button>
++    <div class="status" id="formStatus" role="status" aria-live="polite"></div>
++  </form>
++
++  <script src="validation.js"></script>
++  <script src="settings.js"></script>
++</body>
++</html>
+diff --git a/round-2/settings.js b/round-2/settings.js
+new file mode 100644
+index 0000000..0260a15
+--- /dev/null
++++ b/round-2/settings.js
+@@ -0,0 +1,61 @@
++(function () {
++  const form = document.getElementById('settingsForm');
++  const status = document.getElementById('formStatus');
++  const TIMEZONES = ['UTC', 'EST', 'PST'];
++
++  const fieldOrder = ['displayName', 'email', 'password', 'timezone'];
++  const errorElFor = {
++    displayName: document.getElementById('displayName-error'),
++    email: document.getElementById('email-error'),
++    password: document.getElementById('password-error'),
++    timezone: document.getElementById('timezone-error'),
++  };
++  const inputElFor = {
++    displayName: document.getElementById('displayName'),
++    email: document.getElementById('email'),
++    password: document.getElementById('password'),
++    confirmPassword: document.getElementById('confirmPassword'),
++    timezone: document.getElementById('timezone'),
++  };
++
++  function clearErrors() {
++    for (const field of fieldOrder) {
++      errorElFor[field].textContent = '';
++      inputElFor[field].removeAttribute('aria-invalid');
++    }
++    inputElFor.confirmPassword.removeAttribute('aria-invalid');
++  }
++
++  form.addEventListener('submit', function (e) {
++    e.preventDefault();
++    clearErrors();
++    status.textContent = '';
++
++    const fields = {
++      displayName: inputElFor.displayName.value,
++      email: inputElFor.email.value,
++      password: inputElFor.password.value,
++      confirmPassword: inputElFor.confirmPassword.value,
++      timezone: inputElFor.timezone.value,
++    };
++
++    const result = window.Validation.validateSettingsForm(fields, TIMEZONES);
++
++    if (!result.valid) {
++      let firstInvalidEl = null;
++      for (const field of fieldOrder) {
++        const message = result.errors[field];
++        if (!message) continue;
++        errorElFor[field].textContent = message;
++        inputElFor[field].setAttribute('aria-invalid', 'true');
++        if (field === 'password') inputElFor.confirmPassword.setAttribute('aria-invalid', 'true');
++        if (!firstInvalidEl) firstInvalidEl = inputElFor[field];
++      }
++      if (firstInvalidEl) firstInvalidEl.focus();
++      status.textContent = 'Please fix the errors above.';
++      return;
++    }
++
++    status.textContent = 'Settings saved.';
++  });
++})();
+diff --git a/round-2/tests/validation.test.js b/round-2/tests/validation.test.js
+new file mode 100644
+index 0000000..d620d7f
+--- /dev/null
++++ b/round-2/tests/validation.test.js
+@@ -0,0 +1,95 @@
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const {
++  validateDisplayName,
++  validateEmail,
++  validatePasswordChange,
++  validateTimezone,
++  validateSettingsForm,
++} = require('../validation.js');
++
++const TIMEZONES = ['UTC', 'EST', 'PST'];
++
++test('displayName: trims and accepts a normal name', () => {
++  const r = validateDisplayName(' Jane ');
++  assert.equal(r.valid, true);
++  assert.equal(r.value, 'Jane');
++});
++
++test('displayName: rejects empty / whitespace-only', () => {
++  assert.equal(validateDisplayName('').valid, false);
++  assert.equal(validateDisplayName('   ').valid, false);
++});
++
++test('displayName: rejects over 50 chars', () => {
++  assert.equal(validateDisplayName('a'.repeat(51)).valid, false);
++});
++
++test('email: accepts and trims/lowercases a normal address', () => {
++  const r = validateEmail('  Jane@X.com  ');
++  assert.equal(r.valid, true);
++  assert.equal(r.value, 'jane@x.com');
++});
++
++test('email: rejects missing TLD', () => {
++  assert.equal(validateEmail('jane@x').valid, false);
++});
++
++test('email: rejects missing @', () => {
++  assert.equal(validateEmail('jane.com').valid, false);
++});
++
++test('password: blank/blank is valid (not changing password)', () => {
++  const r = validatePasswordChange('', '');
++  assert.equal(r.valid, true);
++  assert.equal(r.changing, false);
++});
++
++test('password: exactly one field filled is an error (round-1 missed this)', () => {
++  assert.equal(validatePasswordChange('abc123', '').valid, false);
++  assert.equal(validatePasswordChange('', 'abc123').valid, false);
++});
++
++test('password: too short is rejected even if it matches', () => {
++  assert.equal(validatePasswordChange('short', 'short').valid, false);
++});
++
++test('password: mismatched values rejected', () => {
++  assert.equal(validatePasswordChange('longenough1', 'longenough2').valid, false);
++});
++
++test('password: valid change accepted', () => {
++  const r = validatePasswordChange('longenough1', 'longenough1');
++  assert.equal(r.valid, true);
++  assert.equal(r.changing, true);
++});
++
++test('timezone: rejects value not in allowed list (covers empty/placeholder)', () => {
++  assert.equal(validateTimezone('', TIMEZONES).valid, false);
++  assert.equal(validateTimezone('Mars', TIMEZONES).valid, false);
++});
++
++test('timezone: accepts an allowed value', () => {
++  assert.equal(validateTimezone('UTC', TIMEZONES).valid, true);
++});
++
++test('full form: valid submission with no password change', () => {
++  const r = validateSettingsForm(
++    { displayName: ' Jane ', email: ' jane@x.com ', password: '', confirmPassword: '', timezone: 'UTC' },
++    TIMEZONES
++  );
++  assert.equal(r.valid, true);
++  assert.deepEqual(r.errors, {});
++});
++
++test('full form: collects multiple simultaneous errors', () => {
++  const r = validateSettingsForm(
++    { displayName: '', email: 'bad', password: 'x', confirmPassword: '', timezone: '' },
++    TIMEZONES
++  );
++  assert.equal(r.valid, false);
++  assert.ok(r.errors.displayName);
++  assert.ok(r.errors.email);
++  assert.ok(r.errors.password);
++  assert.ok(r.errors.timezone);
++});
+diff --git a/round-2/validation.js b/round-2/validation.js
+new file mode 100644
+index 0000000..8d7f502
+--- /dev/null
++++ b/round-2/validation.js
+@@ -0,0 +1,97 @@
++// Pure validation functions — no DOM access, so they can be unit tested
++// directly under Node with no browser and no bundler.
++
++const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
++
++function validateDisplayName(rawName) {
++  const name = (rawName ?? '').trim();
++  if (name.length === 0) {
++    return { valid: false, message: 'Display name is required.' };
++  }
++  if (name.length > 50) {
++    return { valid: false, message: 'Display name must be 50 characters or fewer.' };
++  }
++  return { valid: true, value: name };
++}
++
++function validateEmail(rawEmail) {
++  const email = (rawEmail ?? '').trim();
++  if (email.length === 0) {
++    return { valid: false, message: 'Email is required.' };
++  }
++  if (!EMAIL_RE.test(email)) {
++    return { valid: false, message: 'Enter a valid email address.' };
++  }
++  return { valid: true, value: email.toLowerCase() };
++}
++
++// Password change is OPTIONAL: blank/blank is a valid "not changing it" state.
++// Exactly one filled is the mistake round-1 missed entirely.
++function validatePasswordChange(rawPassword, rawConfirm) {
++  const password = rawPassword ?? '';
++  const confirm = rawConfirm ?? '';
++
++  const passwordFilled = password.length > 0;
++  const confirmFilled = confirm.length > 0;
++
++  if (!passwordFilled && !confirmFilled) {
++    return { valid: true, changing: false };
++  }
++  if (passwordFilled !== confirmFilled) {
++    return {
++      valid: false,
++      message: 'Fill in both password fields to change your password.',
++    };
++  }
++  if (password.length < 8) {
++    return { valid: false, message: 'Password must be at least 8 characters.' };
++  }
++  if (password !== confirm) {
++    return { valid: false, message: 'Passwords do not match.' };
++  }
++  return { valid: true, changing: true, value: password };
++}
++
++function validateTimezone(rawTimezone, allowedTimezones) {
++  if (!allowedTimezones.includes(rawTimezone)) {
++    return { valid: false, message: 'Choose a timezone.' };
++  }
++  return { valid: true, value: rawTimezone };
++}
++
++// Runs every field check and returns a per-field error map plus overall validity.
++// Order matters for focus-management in the UI (first error in field order).
++function validateSettingsForm(fields, allowedTimezones) {
++  const results = {
++    displayName: validateDisplayName(fields.displayName),
++    email: validateEmail(fields.email),
++    password: validatePasswordChange(fields.password, fields.confirmPassword),
++    timezone: validateTimezone(fields.timezone, allowedTimezones),
++  };
++
++  const errors = {};
++  for (const [field, result] of Object.entries(results)) {
++    if (!result.valid) errors[field] = result.message;
++  }
++
++  return {
++    valid: Object.keys(errors).length === 0,
++    errors,
++    results,
++  };
++}
++
++const Validation = {
++  validateDisplayName,
++  validateEmail,
++  validatePasswordChange,
++  validateTimezone,
++  validateSettingsForm,
++};
++
++// Works as a CommonJS module (for node:test) and as a plain <script> tag (for the browser).
++if (typeof module !== 'undefined' && module.exports) {
++  module.exports = Validation;
++} else {
++  window.Validation = Validation;
++}

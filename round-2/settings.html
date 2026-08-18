@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+    input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #c0392b; }
+    .error { color: #c0392b; font-size: 0.875rem; min-height: 1.1em; margin-top: 2px; }
+    button { padding: 8px 16px; }
+    .status { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Account Settings</h1>
+  <form id="settingsForm" novalidate>
+    <div class="field">
+      <label for="displayName">Display name</label>
+      <input type="text" id="displayName" name="displayName" aria-describedby="displayName-error">
+      <div class="error" id="displayName-error" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="text" id="email" name="email" aria-describedby="email-error">
+      <div class="error" id="email-error" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="password">New password (leave blank to keep current)</label>
+      <input type="password" id="password" name="password" aria-describedby="password-error">
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm new password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" aria-describedby="password-error">
+      <div class="error" id="password-error" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="timezone">Timezone</label>
+      <select id="timezone" name="timezone" aria-describedby="timezone-error">
+        <option value="" disabled selected>Choose a timezone</option>
+        <option value="UTC">UTC</option>
+        <option value="EST">EST</option>
+        <option value="PST">PST</option>
+      </select>
+      <div class="error" id="timezone-error" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+        <input type="checkbox" id="notifications" name="notifications" style="width:auto;">
+        Email notifications
+      </label>
+    </div>
+
+    <button type="submit">Save</button>
+    <div class="status" id="formStatus" role="status" aria-live="polite"></div>
+  </form>
+
+  <script src="validation.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>
